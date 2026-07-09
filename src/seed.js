@@ -1,54 +1,55 @@
 import 'dotenv/config'
 import bcrypt from 'bcryptjs'
-import { connectDB } from './config/db.js'
-import User from './models/User.js'
-import Contact from './models/Contact.js'
-import Conversation from './models/Conversation.js'
-import Message from './models/Message.js'
+import { connectDB, query } from './config/db.js'
 
 async function seed() {
   await connectDB()
 
-  await Promise.all([
-    Message.deleteMany({}),
-    Conversation.deleteMany({}),
-    Contact.deleteMany({}),
-    User.deleteMany({ email: 'demo@whatsapp-final.com' }),
-  ])
+  await query('DELETE FROM messages')
+  await query('DELETE FROM conversations')
+  await query('DELETE FROM contacts')
+  await query('DELETE FROM users WHERE email = :email', { email: 'demo@whatsapp-final.com' })
 
-  const user = await User.create({
-    displayName: 'Usuario Demo',
-    email: 'demo@whatsapp-final.com',
-    passwordHash: await bcrypt.hash('Demo1234', 10),
-    isEmailVerified: true,
-  })
-
-  const contact = await Contact.create({
-    owner: user._id,
-    name: 'Gustavo Cerati',
-    email: 'cerati@example.com',
-    phone: '1122334455',
-    avatarColor: '#00a884',
-  })
-
-  const conversation = await Conversation.create({
-    owner: user._id,
-    contact: contact._id,
-    title: contact.name,
-  })
-
-  await Message.create([
+  const passwordHash = await bcrypt.hash('Demo1234', 10)
+  const userResult = await query(
+    `INSERT INTO users (display_name, email, password_hash, is_email_verified)
+     VALUES (:displayName, :email, :passwordHash, 1)`,
     {
-      conversation: conversation._id,
-      sender: 'contact',
-      text: 'Hola, ya tenes el backend conectado a MongoDB.',
-    },
+      displayName: 'Usuario Demo',
+      email: 'demo@whatsapp-final.com',
+      passwordHash,
+    }
+  )
+
+  const contactResult = await query(
+    `INSERT INTO contacts (owner_id, name, email, phone, avatar_color)
+     VALUES (:ownerId, :name, :email, :phone, :avatarColor)`,
     {
-      conversation: conversation._id,
-      sender: 'user',
-      text: 'Perfecto, listo para entregar.',
-    },
-  ])
+      ownerId: userResult.insertId,
+      name: 'Gustavo Cerati',
+      email: 'cerati@example.com',
+      phone: '1122334455',
+      avatarColor: '#00a884',
+    }
+  )
+
+  const conversationResult = await query(
+    `INSERT INTO conversations (owner_id, contact_id, title)
+     VALUES (:ownerId, :contactId, :title)`,
+    {
+      ownerId: userResult.insertId,
+      contactId: contactResult.insertId,
+      title: 'Gustavo Cerati',
+    }
+  )
+
+  await query(
+    `INSERT INTO messages (conversation_id, sender, text)
+     VALUES
+      (:conversationId, 'contact', 'Hola, ya tenes el backend conectado a MySQL.'),
+      (:conversationId, 'user', 'Perfecto, listo para entregar.')`,
+    { conversationId: conversationResult.insertId }
+  )
 
   console.log('Seed completado')
   console.log('Email: demo@whatsapp-final.com')

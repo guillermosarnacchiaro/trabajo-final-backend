@@ -1,7 +1,6 @@
 import { AppError } from '../utils/appError.js'
 import * as contactRepository from '../repositories/contact.repository.js'
 import * as conversationRepository from '../repositories/conversation.repository.js'
-import * as messageRepository from '../repositories/message.repository.js'
 
 export function listContacts(userId) {
   return contactRepository.findAllByOwner(userId)
@@ -47,13 +46,7 @@ export async function deleteContact(userId, contactId) {
     throw new AppError('Contacto no encontrado', 404)
   }
 
-  const conversations = await conversationRepository.findAllByOwner(userId)
-  const related = conversations.filter(item => String(item.contact?._id) === String(contactId))
-
-  await Promise.all(related.map(async (conversation) => {
-    await messageRepository.deleteByConversation(conversation._id)
-    await conversationRepository.deleteByIdAndOwner(conversation._id, userId)
-  }))
+  await conversationRepository.deleteByContactAndOwner(contactId, userId)
 
   return contact
 }

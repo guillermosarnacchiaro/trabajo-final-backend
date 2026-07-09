@@ -18,6 +18,13 @@ app.use(cors({
 app.use(express.json())
 app.use(morgan('dev'))
 
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    message: 'WhatsApp Final API. Estado disponible en /api/health',
+  })
+})
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, message: 'Backend funcionando' })
 })

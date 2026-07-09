@@ -7,7 +7,7 @@ export async function listConversations(userId) {
   const conversations = await conversationRepository.findAllByOwner(userId)
 
   return Promise.all(conversations.map(async (conversation) => {
-    const messages = await messageRepository.findByConversation(conversation._id)
+    const messages = await messageRepository.findByConversation(conversation.id)
     const lastMessage = messages[messages.length - 1] || null
 
     return {
@@ -36,7 +36,7 @@ export async function createConversation(userId, { contactId, title }) {
     title: title || contact.name,
   })
 
-  return conversationRepository.findByIdAndOwner(conversation._id, userId)
+  return conversationRepository.findByIdAndOwner(conversation.id, userId)
 }
 
 export async function getConversation(userId, conversationId) {

@@ -13,7 +13,7 @@ router.get('/', conversationController.listConversations)
 router.post(
   '/',
   [
-    body('contactId').isMongoId().withMessage('contactId invalido'),
+    body('contactId').isInt({ min: 1 }).withMessage('contactId invalido'),
     body('title').optional().trim().isLength({ min: 2 }).withMessage('Titulo invalido'),
     validate,
   ],
@@ -22,14 +22,14 @@ router.post(
 
 router.get(
   '/:id',
-  [param('id').isMongoId().withMessage('ID invalido'), validate],
+  [param('id').isInt({ min: 1 }).withMessage('ID invalido'), validate],
   conversationController.getConversation
 )
 
 router.put(
   '/:id',
   [
-    param('id').isMongoId().withMessage('ID invalido'),
+    param('id').isInt({ min: 1 }).withMessage('ID invalido'),
     body('title').optional().trim().isLength({ min: 2 }).withMessage('Titulo invalido'),
     validate,
   ],
@@ -38,20 +38,20 @@ router.put(
 
 router.delete(
   '/:id',
-  [param('id').isMongoId().withMessage('ID invalido'), validate],
+  [param('id').isInt({ min: 1 }).withMessage('ID invalido'), validate],
   conversationController.deleteConversation
 )
 
 router.get(
   '/:id/messages',
-  [param('id').isMongoId().withMessage('ID invalido'), validate],
+  [param('id').isInt({ min: 1 }).withMessage('ID invalido'), validate],
   conversationController.listMessages
 )
 
 router.post(
   '/:id/messages',
   [
-    param('id').isMongoId().withMessage('ID invalido'),
+    param('id').isInt({ min: 1 }).withMessage('ID invalido'),
     body('text').trim().isLength({ min: 1, max: 1000 }).withMessage('El mensaje no puede estar vacio'),
     body('sender').optional().isIn(['user', 'contact']).withMessage('Sender invalido'),
     validate,

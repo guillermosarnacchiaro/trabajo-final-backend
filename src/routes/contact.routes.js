@@ -12,7 +12,7 @@ router.get('/', contactController.listContacts)
 
 router.get(
   '/:id',
-  [param('id').isMongoId().withMessage('ID invalido'), validate],
+  [param('id').isInt({ min: 1 }).withMessage('ID invalido'), validate],
   contactController.getContact
 )
 
@@ -31,7 +31,7 @@ router.post(
 router.put(
   '/:id',
   [
-    param('id').isMongoId().withMessage('ID invalido'),
+    param('id').isInt({ min: 1 }).withMessage('ID invalido'),
     body('name').optional().trim().isLength({ min: 2 }).withMessage('El nombre debe tener al menos 2 caracteres'),
     body('phone').optional().trim().isLength({ min: 6 }).withMessage('Telefono invalido'),
     body('email').optional({ checkFalsy: true }).isEmail().withMessage('Email invalido').normalizeEmail(),
@@ -43,7 +43,7 @@ router.put(
 
 router.delete(
   '/:id',
-  [param('id').isMongoId().withMessage('ID invalido'), validate],
+  [param('id').isInt({ min: 1 }).withMessage('ID invalido'), validate],
   contactController.deleteContact
 )
 

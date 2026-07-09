@@ -7,7 +7,7 @@ import * as userRepository from '../repositories/user.repository.js'
 
 function publicUser(user) {
   return {
-    id: user._id,
+    id: user.id,
     displayName: user.displayName,
     email: user.email,
     isEmailVerified: user.isEmailVerified,
@@ -77,7 +77,7 @@ export async function login({ email, password }) {
   }
 
   return {
-    accessToken: signToken(user._id.toString()),
+    accessToken: signToken(String(user.id)),
     user: publicUser(user),
   }
 }
