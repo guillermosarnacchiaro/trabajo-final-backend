@@ -12,6 +12,8 @@ function mapUser(row) {
     isEmailVerified: Boolean(row.is_email_verified),
     emailVerificationToken: row.email_verification_token,
     emailVerificationExpires: row.email_verification_expires,
+    passwordResetToken: row.password_reset_token,
+    passwordResetExpires: row.password_reset_expires,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -63,6 +65,18 @@ export async function findByVerificationToken(token) {
   return mapUser(rows[0])
 }
 
+export async function findByPasswordResetToken(token) {
+  const rows = await query(
+    `SELECT *
+     FROM users
+     WHERE password_reset_token = :token
+       AND password_reset_expires > NOW()
+     LIMIT 1`,
+    { token }
+  )
+  return mapUser(rows[0])
+}
+
 export async function save(user) {
   await query(
     `UPDATE users
@@ -71,7 +85,9 @@ export async function save(user) {
          password_hash = :passwordHash,
          is_email_verified = :isEmailVerified,
          email_verification_token = :emailVerificationToken,
-         email_verification_expires = :emailVerificationExpires
+         email_verification_expires = :emailVerificationExpires,
+         password_reset_token = :passwordResetToken,
+         password_reset_expires = :passwordResetExpires
      WHERE id = :id`,
     {
       id: user.id || user._id,
@@ -81,6 +97,8 @@ export async function save(user) {
       isEmailVerified: user.isEmailVerified ? 1 : 0,
       emailVerificationToken: user.emailVerificationToken || null,
       emailVerificationExpires: user.emailVerificationExpires || null,
+      passwordResetToken: user.passwordResetToken || null,
+      passwordResetExpires: user.passwordResetExpires || null,
     }
   )
 

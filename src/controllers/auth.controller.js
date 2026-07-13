@@ -11,6 +11,21 @@ export const verifyEmail = asyncHandler(async (req, res) => {
   res.json({ message: 'Email verificado correctamente', user })
 })
 
+export const resendVerificationEmail = asyncHandler(async (req, res) => {
+  const result = await authService.resendVerificationEmail(req.body)
+  res.json(result)
+})
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const result = await authService.forgotPassword(req.body)
+  res.json(result)
+})
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const result = await authService.resetPassword(req.body)
+  res.json(result)
+})
+
 export const login = asyncHandler(async (req, res) => {
   const result = await authService.login(req.body)
   res.json(result)

@@ -60,13 +60,19 @@ async function initSchema() {
       is_email_verified TINYINT(1) NOT NULL DEFAULT 0,
       email_verification_token VARCHAR(128) NULL,
       email_verification_expires DATETIME NULL,
+      password_reset_token VARCHAR(128) NULL,
+      password_reset_expires DATETIME NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
       UNIQUE KEY users_email_unique (email),
-      KEY users_verification_token_idx (email_verification_token)
+      KEY users_verification_token_idx (email_verification_token),
+      KEY users_password_reset_token_idx (password_reset_token)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `)
+
+  await ensureColumn('users', 'password_reset_token', 'VARCHAR(128) NULL')
+  await ensureColumn('users', 'password_reset_expires', 'DATETIME NULL')
 
   await query(`
     CREATE TABLE IF NOT EXISTS contacts (
@@ -112,4 +118,23 @@ async function initSchema() {
       CONSTRAINT messages_conversation_fk FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `)
+}
+
+async function ensureColumn(table, column, definition) {
+  const rows = await query(
+    `SELECT COLUMN_NAME
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = :databaseName
+       AND TABLE_NAME = :table
+       AND COLUMN_NAME = :column`,
+    {
+      databaseName: getDatabaseName(),
+      table,
+      column,
+    }
+  )
+
+  if (rows.length === 0) {
+    await query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`)
+  }
 }
