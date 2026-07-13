@@ -41,14 +41,14 @@ MYSQL_DATABASE=whatsapp_final
 JWT_SECRET=cambiar_este_secreto_en_produccion
 JWT_EXPIRES_IN=1d
 FRONTEND_URL=http://localhost:5173
-SMTP_HOST=
+SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
-SMTP_USER=
-SMTP_PASS=
-SMTP_FROM="WhatsApp Final <no-reply@example.com>"
+SMTP_USER=tu-login-smtp-de-brevo
+SMTP_PASS=tu-clave-smtp-de-brevo
+SMTP_FROM="WhatsApp Final <tu-email-verificado-en-brevo>"
 ```
 
-Si no se configura SMTP, nodemailer usa `jsonTransport` y muestra el email generado por consola. En desarrollo, el registro tambien devuelve `verificationUrl`.
+Para correo real se recomienda Brevo SMTP. El email usado en `SMTP_FROM` tiene que estar verificado como remitente en Brevo. Si falta `SMTP_USER` o `SMTP_PASS`, nodemailer usa `jsonTransport`: no envia correo real, muestra el email/link por consola y en desarrollo el registro devuelve `verificationUrl` para poder probar la verificacion desde el frontend.
 
 ## Usuario de prueba
 
@@ -90,6 +90,34 @@ Content-Type: application/json
 
 ```http
 GET /api/auth/verify-email/:token
+```
+
+```http
+POST /api/auth/resend-verification
+Content-Type: application/json
+
+{
+  "email": "guille@example.com"
+}
+```
+
+```http
+POST /api/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "guille@example.com"
+}
+```
+
+```http
+POST /api/auth/reset-password
+Content-Type: application/json
+
+{
+  "token": "token_del_email",
+  "password": "Nueva123"
+}
 ```
 
 ```http

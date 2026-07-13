@@ -26,6 +26,34 @@ router.get(
 )
 
 router.post(
+  '/resend-verification',
+  [
+    body('email').isEmail().withMessage('Email invalido').normalizeEmail(),
+    validate,
+  ],
+  authController.resendVerificationEmail
+)
+
+router.post(
+  '/forgot-password',
+  [
+    body('email').isEmail().withMessage('Email invalido').normalizeEmail(),
+    validate,
+  ],
+  authController.forgotPassword
+)
+
+router.post(
+  '/reset-password',
+  [
+    body('token').isLength({ min: 20 }).withMessage('Token invalido'),
+    body('password').isLength({ min: 6 }).withMessage('La password debe tener al menos 6 caracteres'),
+    validate,
+  ],
+  authController.resetPassword
+)
+
+router.post(
   '/login',
   [
     body('email').isEmail().withMessage('Email invalido').normalizeEmail(),
